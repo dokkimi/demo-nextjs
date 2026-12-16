@@ -14,7 +14,7 @@ A Next.js 15 app with Google OAuth, PostgreSQL, and an infinite-scroll bookmark 
 
 ## What Dokkimi tests
 
-The `.dokkimi/` folder defines 6 integration tests that exercise the app end-to-end in an isolated Kubernetes namespace:
+The `.dokkimi/` folder defines 6 integration tests that exercise the app end-to-end in an isolated Docker network:
 
 | Test | What it covers |
 |------|---------------|
@@ -61,8 +61,7 @@ Dockerfile                       # Multi-stage build → standalone output
 ### Prerequisites
 
 - [Docker](https://docs.docker.com/get-docker/)
-- [Dokkimi CLI](https://github.com/dokkimi/dokkimi) (`brew install dokkimi/tap/dokkimi` or `curl -fsSL https://get.dokkimi.com | sh`)
-- A local Kubernetes cluster (Docker Desktop's built-in K8s, k3s, minikube, etc.)
+- [Dokkimi CLI](https://github.com/dokkimi/dokkimi) (`npm install -g dokkimi` or `brew install dokkimi/tap/dokkimi`)
 
 ### Steps
 
@@ -82,18 +81,18 @@ dokkimi run .dokkimi/definitions/oauth-login.yaml
 This repo includes a GitHub Actions workflow at `.github/workflows/dokkimi.yml` that:
 
 1. Builds the `nextjs-demo:latest` Docker image
-2. Uses the [`dokkimi/dokkimi-action`](https://github.com/dokkimi/dokkimi-action) GitHub Action, which handles k3s setup, CLI installation, test execution, and cleanup
+2. Uses the [`dokkimi/github-action`](https://github.com/dokkimi/github-action) GitHub Action, which installs the CLI, runs the tests, and reports the results
 
 ```yaml
 - name: Run Dokkimi tests
-  uses: dokkimi/dokkimi-action@v1
+  uses: dokkimi/github-action@v1
   with:
     tests: .dokkimi
 ```
 
 ## How the mocks work
 
-Dokkimi deploys an interceptor sidecar alongside each service. The interceptor catches all outbound HTTP traffic from the pod and matches it against configured mocks:
+Dokkimi deploys an interceptor sidecar alongside each service. The interceptor catches all outbound HTTP traffic from the service and matches it against configured mocks:
 
 1. **Browser → `accounts.google.com`** — the authorize mock 302s back to `/api/auth/callback` with a fixed code
 2. **Server → `oauth2.googleapis.com`** — the token mock returns a canned access token

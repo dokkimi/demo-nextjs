@@ -1,9 +1,11 @@
-FROM node:20-alpine AS deps
+# Build on the runner's own platform: the output is plain JS, and next build
+# crashes under QEMU arm64 emulation
+FROM --platform=$BUILDPLATFORM node:20-alpine AS deps
 WORKDIR /app
 COPY package.json ./
 RUN npm install --no-audit --no-fund
 
-FROM node:20-alpine AS builder
+FROM --platform=$BUILDPLATFORM node:20-alpine AS builder
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
