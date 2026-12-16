@@ -51,36 +51,67 @@ tests:
                   part: search
         assertions:
           - assertions:
-              - path: $.extracted.errorPath
+              - path: $.variables.errorPath
                 operator: eq
                 value: /login
-              - path: $.extracted.errorQuery
+              - path: $.variables.errorQuery
                 operator: contains
                 value: error=oauth_failed
           - match:
-              method: GET
-              url: accounts.google.com/o/oauth2/v2/auth
-            count:
-              operator: eq
-              value: 1
+              path: $.traffic
+              where:
+                - path: $$.request.method
+                  operator: eq
+                  value: GET
+                - path: $$.to
+                  operator: eq
+                  value: accounts.google.com
+                - path: $$.request.url
+                  operator: contains
+                  value: /o/oauth2/v2/auth
+              count:
+                operator: eq
+                value: 1
           - match:
-              origin: nextjs-demo
-              method: POST
-              url: oauth2.googleapis.com/token
-            count:
-              operator: eq
-              value: 1
+              path: $.traffic
+              where:
+                - path: $$.origin
+                  operator: eq
+                  value: nextjs-demo
+                - path: $$.request.method
+                  operator: eq
+                  value: POST
+                - path: $$.to
+                  operator: eq
+                  value: oauth2.googleapis.com
+                - path: $$.request.url
+                  operator: contains
+                  value: /token
+              count:
+                operator: eq
+                value: 1
             assertions:
-              - path: response.status
+              - path: $.match.response.status
                 operator: eq
                 value: 401
           - match:
-              origin: nextjs-demo
-              method: GET
-              url: www.googleapis.com/oauth2/v3/userinfo
-            count:
-              operator: eq
-              value: 0
+              path: $.traffic
+              where:
+                - path: $$.origin
+                  operator: eq
+                  value: nextjs-demo
+                - path: $$.request.method
+                  operator: eq
+                  value: GET
+                - path: $$.to
+                  operator: eq
+                  value: www.googleapis.com
+                - path: $$.request.url
+                  operator: contains
+                  value: /oauth2/v3/userinfo
+              count:
+                operator: eq
+                value: 0
       - name: Dashboard remains inaccessible after the failed sign-in
         action:
           type: ui
@@ -97,9 +128,9 @@ tests:
                   selector: "[data-testid='dashboard-page']"
         assertions:
           - assertions:
-              - path: $.extracted.finalPath
+              - path: $.variables.finalPath
                 operator: eq
                 value: /login
-              - path: $.extracted.dashboardCardExists
+              - path: $.variables.dashboardCardExists
                 operator: eq
                 value: 'false'
