@@ -4,3 +4,8 @@ node_modules/
 /build
 next-env.d.ts
 .env*.local
+
+# Yarn 4: keep the checked-in release, ignore the rest
+.yarn/*
+!.yarn/releases
+!.yarn/plugins

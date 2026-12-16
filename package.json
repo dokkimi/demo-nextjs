@@ -10,17 +10,17 @@
     "test:ci": "dokkimi run .dokkimi --ci"
   },
   "dependencies": {
-    "next": "15.0.4",
+    "next": "15.5.31",
     "pg": "8.13.1",
-    "react": "19.0.0",
-    "react-dom": "19.0.0"
+    "react": "19.0.9",
+    "react-dom": "19.0.9"
   },
   "devDependencies": {
     "@types/node": "22.10.2",
     "@types/pg": "8.11.10",
     "@types/react": "19.0.2",
     "@types/react-dom": "19.0.2",
-    "dokkimi": "^0.6.1",
     "typescript": "5.7.2"
-  }
+  },
+  "packageManager": "yarn@4.12.0"
 }
